@@ -1,0 +1,24 @@
+# Copyright 2025 SAP SE or an SAP affiliate company and cobaltcore-dev contributors
+# SPDX-License-Identifier: Apache-2.0
+# The RemoteCluster CR lives in the SOURCE cluster's arbiter-operator namespace,
+# alongside the operator and its accesskeyRef Secret. makeRemoteClient reads the
+# Secret from s.remoteCluster.Namespace, so the Secret must live in the same
+# namespace as this CR. spec.namespace is the TARGET namespace where the
+# arbiter mon is deployed.
+#
+# In this two-cluster harness the Secret's kubeconfig points at the target k3d
+# server's Docker-network IP:6443. The source operator uses that API endpoint to
+# create the arbiter resources in the target cluster; Ceph quorum traffic then
+# uses the explicitly routed service CIDRs between the two k3d clusters.
+apiVersion: ceph.cobaltcore.sap.com/v1alpha1
+kind: RemoteCluster
+metadata:
+  name: external-arbiter
+  namespace: arbiter-operator
+spec:
+  namespace: external-arbiter
+  accesskeyRef:
+    name: external-arbiter
+    key: kubeconfig.yaml
+  checkInterval: 1m
+  timeout: 10s

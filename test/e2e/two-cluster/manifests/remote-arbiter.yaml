@@ -1,0 +1,28 @@
+# Copyright 2025 SAP SE or an SAP affiliate company and cobaltcore-dev contributors
+# SPDX-License-Identifier: Apache-2.0
+# RemoteArbiter: deploy a tie-breaker mon into the TARGET cluster's
+# external-arbiter namespace, joining the source my-cluster's quorum.
+#
+# service.type is set EXPLICITLY to ClusterIP. Spec.Service is a pointer with no
+# field-level default, so omitting it leaves it nil and the arbiter's
+# --public-addr falls back to $(ROOK_POD_IP). In the two-cluster topology the
+# target Service ClusterIP is the stable address the source mons use to reach
+# the arbiter: source nodes route the target service CIDR via the target k3d
+# server, and the target server routes the source service CIDR back via the
+# source k3d server. Those routes emulate an L3 service fabric; they do not
+# depend on multi-cluster service discovery.
+apiVersion: ceph.cobaltcore.sap.com/v1alpha1
+kind: RemoteArbiter
+metadata:
+  name: external-arbiter
+  namespace: arbiter-operator
+spec:
+  remoteCluster:
+    name: external-arbiter
+  cephCluster:
+    name: my-cluster
+    namespace: rook-ceph
+  monIdPrefix: "ext-"
+  service:
+    type: ClusterIP
+  checkInterval: 1m
